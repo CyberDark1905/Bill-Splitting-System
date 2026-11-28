@@ -11,18 +11,21 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Split Bill',
         short_name: 'Split Bill',
         description: 'Scan a receipt, match items to friends, copy who owes what.',
-        theme_color: '#059669',
-        background_color: '#f8fafc',
+        theme_color: '#f3f4f6',
+        background_color: '#1f55e6',
         display: 'standalone',
         start_url: '/',
+        // PNGs are generated from public/icon.svg with `npm run icons`.
         icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
-          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' },
         ],
       },
       workbox: {
