@@ -11,6 +11,18 @@ npm test           # money, split and receipt-parser tests
 npm run build      # production build in dist/
 ```
 
+## Publishing updates
+
+Live at https://split-bill-omega-seven.vercel.app. The Vercel project is connected to this GitHub repo, so **every push to `main` deploys automatically** (about 30 seconds).
+
+```powershell
+git add -A
+git commit -m "Describe the change"
+git push
+```
+
+Installed copies on phones pick up the new version the next time the app is closed and reopened. Bills and friends live in the phone's local storage, so updates never touch them, as long as the app stays on the same web address.
+
 ## How it works
 
 1. **People**: tick who came and mark who paid. Names are saved on the device.
