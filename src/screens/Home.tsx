@@ -1,0 +1,176 @@
+import { IconChevronRight, IconMoon, IconPhone, IconPlus, IconReceipt, IconSun, IconTrash } from '../components/icons'
+import type { ThemeChoice } from '../lib/theme'
+import { Avatar, IconButton, Progress } from '../components/ui'
+import { formatRM } from '../lib/money'
+import { computeSplit } from '../lib/split'
+import { formatDate } from '../lib/summary'
+import { useStore } from '../store/useStore'
+import type { Step } from './BillEditor'
+
+const THEMES: { key: ThemeChoice; label: string; Icon: typeof IconSun }[] = [
+  { key: 'light', label: 'Light mode', Icon: IconSun },
+  { key: 'dark', label: 'Dark mode', Icon: IconMoon },
+  { key: 'system', label: 'Match phone setting', Icon: IconPhone },
+]
+
+export default function Home({
+  onOpen,
+  theme,
+  onTheme,
+}: {
+  onOpen: (id: string, step: Step) => void
+  theme: ThemeChoice
+  onTheme: (t: ThemeChoice) => void
+}) {
+  const bills = useStore((s) => s.bills)
+  const createBill = useStore((s) => s.createBill)
+  const deleteBill = useStore((s) => s.deleteBill)
+
+  const rows = bills.map((bill) => {
+    const result = computeSplit(bill)
+    const owers = result.people.filter((p) => p.friendId !== bill.payerId && p.totalSen !== 0)
+    const paidCount = owers.filter((p) => bill.paid[p.friendId]).length
+    const outstanding = owers.filter((p) => !bill.paid[p.friendId]).reduce((s, p) => s + p.totalSen, 0)
+    return { bill, result, owers, paidCount, outstanding }
+  })
+  const totalOutstanding = rows.reduce((s, r) => s + r.outstanding, 0)
+  const openBills = rows.filter((r) => r.outstanding > 0).length
+  const owingPeople = rows.reduce((s, r) => s + (r.owers.length - r.paidCount), 0)
+
+  return (
+    <div className="animate-rise px-4 pt-[max(1.5rem,env(safe-area-inset-top))]">
+      <header className="mb-5 flex items-center gap-3">
+        <img src="/icon.svg" alt="" className="size-10 rounded-xl" />
+        <div className="min-w-0 flex-1">
+          <h1 className="text-xl leading-7 font-extrabold tracking-tight">Split Bill</h1>
+          <p className="truncate text-[13px] text-muted">Scan, match, send. Get paid back.</p>
+        </div>
+        <div role="group" aria-label="Appearance" className="flex shrink-0 rounded-xl border border-line bg-surface p-0.5">
+          {THEMES.map(({ key, label, Icon }) => (
+            <button
+              key={key}
+              type="button"
+              aria-label={label}
+              title={label}
+              aria-pressed={theme === key}
+              onClick={() => onTheme(key)}
+              className={`inline-flex size-11 items-center justify-center rounded-[10px] transition-colors duration-150 ${
+                theme === key ? 'bg-ink text-surface' : 'text-muted hover:bg-subtle hover:text-ink'
+              }`}
+            >
+              <Icon className="size-[18px]" />
+            </button>
+          ))}
+        </div>
+      </header>
+
+      {/* Balance block */}
+      <section aria-labelledby="owed-heading" className="rounded-3xl bg-hero p-5 text-white">
+        <p id="owed-heading" className="text-[13px] font-semibold tracking-wide text-hero-muted uppercase">
+          Owed to you
+        </p>
+        <p className="mt-1 text-[40px] leading-none font-extrabold tracking-tight tabular-nums">{formatRM(totalOutstanding)}</p>
+
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className="rounded-xl bg-white/[0.08] px-3 py-2.5">
+            <p className="text-xs text-hero-muted">Unsettled bills</p>
+            <p className="text-lg font-bold tabular-nums">{openBills}</p>
+          </div>
+          <div className="rounded-xl bg-white/[0.08] px-3 py-2.5">
+            <p className="text-xs text-hero-muted">People yet to pay</p>
+            <p className="text-lg font-bold tabular-nums">{owingPeople}</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onOpen(createBill(), 'people')}
+          className="mt-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand text-base font-bold text-on-brand transition-[background-color,transform] duration-150 hover:bg-brand-press active:scale-[0.98]"
+        >
+          <IconPlus className="size-5" />
+          New bill
+        </button>
+      </section>
+
+      <div className="mt-7 mb-3 flex items-baseline justify-between px-1">
+        <h2 className="text-base font-bold tracking-tight">Recent bills</h2>
+        {bills.length > 0 && <span className="text-[13px] text-muted">{bills.length} total</span>}
+      </div>
+
+      {bills.length === 0 ? (
+        <div className="flex flex-col items-center rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-10 text-center">
+          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+            <IconReceipt className="size-6" />
+          </div>
+          <p className="font-bold">No bills yet</p>
+          <p className="mt-1 max-w-[16rem] text-sm text-muted">Tap New bill after your next makan session.</p>
+        </div>
+      ) : (
+        <ul className="space-y-2.5">
+          {rows.map(({ bill, result, owers, paidCount }) => {
+            const allPaid = owers.length > 0 && paidCount === owers.length
+            const pct = owers.length ? (paidCount / owers.length) * 100 : 0
+            return (
+              <li key={bill.id} className="flex items-stretch rounded-2xl border border-line bg-surface">
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 rounded-l-2xl p-4 pr-1 text-left transition-colors duration-150 hover:bg-subtle/60 active:bg-subtle"
+                  onClick={() => onOpen(bill.id, bill.items.length ? 'summary' : 'people')}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="truncate text-[15px] font-bold">{bill.title || 'Untitled bill'}</div>
+                      <div className="text-[13px] text-muted">
+                        {formatDate(bill.date)} · {bill.participants.length} people
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-0.5 text-[15px] font-bold tabular-nums">
+                      {formatRM(result.grandTotalSen)}
+                      <IconChevronRight className="size-4 text-muted" />
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between gap-3">
+                    <div className="flex -space-x-1.5">
+                      {bill.participants.slice(0, 6).map((p, i) => (
+                        <Avatar key={p.id} name={p.name} index={i} size="sm" className="ring-2 ring-surface" />
+                      ))}
+                      {bill.participants.length > 6 && (
+                        <span className="inline-flex size-7 items-center justify-center rounded-full bg-subtle text-[11px] font-bold text-ink-2 ring-2 ring-surface">
+                          +{bill.participants.length - 6}
+                        </span>
+                      )}
+                    </div>
+                    {owers.length > 0 && (
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                          allPaid ? 'bg-brand-soft text-brand-ink' : 'bg-owed-soft text-owed'
+                        }`}
+                      >
+                        {allPaid ? 'Settled' : `${owers.length - paidCount} still owe`}
+                      </span>
+                    )}
+                  </div>
+                  {owers.length > 0 && (
+                    <div className="mt-3">
+                      <Progress value={pct} label={`${paidCount} of ${owers.length} paid back`} />
+                    </div>
+                  )}
+                </button>
+                <IconButton
+                  label={`Delete ${bill.title || 'untitled bill'}`}
+                  className="m-1.5 hover:bg-owed-soft hover:text-owed"
+                  onClick={() => {
+                    if (confirm(`Delete "${bill.title || 'Untitled bill'}"? This can't be undone.`)) deleteBill(bill.id)
+                  }}
+                >
+                  <IconTrash className="size-[18px]" />
+                </IconButton>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
