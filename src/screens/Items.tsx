@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 import { IconCamera, IconCheck, IconImage, IconPlus, IconReceipt, IconTrash } from '../components/icons'
 import { Banner, Button, Card, IconButton, MoneyInput, Progress, SectionTitle, inputClass } from '../components/ui'
 import { formatRM, parseMoney, percentOf } from '../lib/money'
-import { parseReceipt } from '../lib/parseReceipt'
 import { useStore } from '../store/useStore'
 import type { Bill, Charge, Item } from '../types'
 
@@ -34,23 +33,30 @@ export default function Items({ bill }: { bill: Bill }) {
     setScanStatus({ text: 'Starting', progress: null })
     try {
       const { scanReceipt } = await import('../lib/ocr')
-      const text = await scanReceipt(file, (t, p) => setScanStatus({ text: t, progress: p }))
+      const { text, parsed } = await scanReceipt(file, (t, p) => setScanStatus({ text: t, progress: p }))
       setRawText(text)
-      const parsed = parseReceipt(text)
       addItems(bill.id, parsed.items)
       addCharges(bill.id, parsed.charges)
       if (parsed.totalSen !== null && bill.receiptTotalSen === null) {
         updateBill(bill.id, { receiptTotalSen: parsed.totalSen })
       }
+      const found = parsed.items.reduce((s, i) => s + i.priceSen, 0)
+      const count = `${parsed.items.length} item${parsed.items.length === 1 ? '' : 's'}${
+        parsed.charges.length ? ` and ${parsed.charges.length} charge${parsed.charges.length === 1 ? '' : 's'}` : ''
+      }`
       setScanMessage(
         parsed.items.length === 0
           ? { ok: false, text: "Couldn't find any items. Try a flatter, brighter photo, or add them by hand below." }
-          : {
-              ok: true,
-              text: `Found ${parsed.items.length} items${
-                parsed.charges.length ? ` and ${parsed.charges.length} charges` : ''
-              }. Give the names and prices a quick check.`,
-            },
+          : parsed.subtotalSen !== null && parsed.subtotalSen === found
+            ? { ok: true, text: `Found ${count}. They add up to the receipt's subtotal of ${formatRM(found)}.` }
+            : parsed.subtotalSen !== null
+              ? {
+                  ok: false,
+                  text: `Found ${count} worth ${formatRM(found)}, but the receipt's subtotal is ${formatRM(
+                    parsed.subtotalSen,
+                  )}. Something was misread: compare the list below with the receipt.`,
+                }
+              : { ok: true, text: `Found ${count}. Give the names and prices a quick check.` },
       )
     } catch (err) {
       console.error(err)

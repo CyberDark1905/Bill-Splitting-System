@@ -25,6 +25,9 @@ dist-ssr
 
 .vercel
 
+# OCR language data downloaded by scripts/ocr-bench.mjs
+*.traineddata
+
 # Never commit secrets
 .env
 .env.*
