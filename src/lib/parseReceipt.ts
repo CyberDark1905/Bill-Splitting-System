@@ -34,7 +34,9 @@ export interface ParsedReceipt {
 
 // A money amount like 12.50, -0.01, (2.00) or RM 9.00. Not part of a longer number or word.
 // A minus only counts when it touches the number ("-0.01"); "Ayam Goreng - 9.00" is a dash.
-const MONEY = /(\()?(-|–)?(?:RM\s?)?(?<![\d.,])(\d{1,5})[.,](\d{2})(?![\d\w])(\))?/gi
+// The first group stands in for a lookbehind (not a digit, dot or comma before the amount),
+// because regex lookbehind breaks the whole module on iPhones before iOS 16.4.
+const MONEY = /(^|[^\d.,])(\()?(-|–)?(?:RM\s?)?(\d{1,5})[.,](\d{2})(?![\d\w])(\))?/gi
 const PER_EACH = /\(\s*-?\d{1,5}[.,]\d{2}\s*\/\s*ea\s*\)/gi
 
 const SKIP =
@@ -57,11 +59,12 @@ interface Money {
 function findMoney(line: string): Money[] {
   const out: Money[] = []
   for (const m of line.matchAll(MONEY)) {
-    const [, open, minus, whole, cents, close] = m
+    const [, lead, open, minus, whole, cents, close] = m
     let sen = Number(whole) * 100 + Number(cents)
     if (minus || (open && close)) sen = -sen
-    const before = line.slice(0, m.index).trimEnd()
-    out.push({ sen, index: m.index!, plus: before.endsWith('+') })
+    const index = m.index! + lead.length
+    const before = line.slice(0, index).trimEnd()
+    out.push({ sen, index, plus: before.endsWith('+') })
   }
   return out
 }

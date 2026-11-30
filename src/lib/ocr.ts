@@ -11,6 +11,44 @@ export interface ScanResult {
 
 // Phone photos can be 4000px+. Analyse a copy no bigger than this (long side).
 const ANALYSIS_MAX = 2400
+// Phone browsers cap canvas size/memory (iPhone Safari: ~16.7M pixels per canvas, and a
+// shared budget across all canvases). Keep the image we hand to OCR well under that.
+const OCR_MAX_PIXELS = 6_000_000
+
+interface Picture {
+  source: CanvasImageSource
+  width: number
+  height: number
+  close: () => void
+}
+
+/**
+ * Decode the photo. createImageBitmap is fastest, but some phone browsers reject certain
+ * files or options, so fall back to a plain <img> (which also honours EXIF rotation).
+ */
+async function loadPicture(file: File): Promise<Picture> {
+  try {
+    const bitmap = await createImageBitmap(file)
+    return { source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() }
+  } catch {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.src = url
+    try {
+      await img.decode()
+    } catch {
+      URL.revokeObjectURL(url)
+      throw new Error("This photo format couldn't be opened. Try a JPG/PNG, or a screenshot of the photo.")
+    }
+    return { source: img, width: img.naturalWidth, height: img.naturalHeight, close: () => URL.revokeObjectURL(url) }
+  }
+}
+
+function context2d(c: HTMLCanvasElement): CanvasRenderingContext2D {
+  const ctx = c.getContext('2d', { willReadFrequently: true })
+  if (!ctx) throw new Error(`Couldn't create a ${c.width}x${c.height} image on this phone (out of memory).`)
+  return ctx
+}
 
 function canvas(w: number, h: number): HTMLCanvasElement {
   const c = document.createElement('canvas')
@@ -21,7 +59,7 @@ function canvas(w: number, h: number): HTMLCanvasElement {
 
 function grayToCanvas(g: Gray): HTMLCanvasElement {
   const c = canvas(g.width, g.height)
-  const ctx = c.getContext('2d')!
+  const ctx = context2d(c)
   const img = ctx.createImageData(g.width, g.height)
   for (let i = 0, p = 0; i < g.data.length; i++, p += 4) {
     img.data[p] = img.data[p + 1] = img.data[p + 2] = g.data[i]
@@ -36,15 +74,15 @@ function grayToCanvas(g: Gray): HTMLCanvasElement {
  * The crop is re-drawn from the full-resolution photo so no detail is lost.
  */
 async function prepare(file: File): Promise<Gray> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
+  const pic = await loadPicture(file)
   try {
     // 1. Find the receipt on a reduced copy.
-    const scale = Math.min(1, ANALYSIS_MAX / Math.max(bitmap.width, bitmap.height))
-    const aw = Math.round(bitmap.width * scale)
-    const ah = Math.round(bitmap.height * scale)
+    const scale = Math.min(1, ANALYSIS_MAX / Math.max(pic.width, pic.height))
+    const aw = Math.max(1, Math.round(pic.width * scale))
+    const ah = Math.max(1, Math.round(pic.height * scale))
     const a = canvas(aw, ah)
-    const actx = a.getContext('2d', { willReadFrequently: true })!
-    actx.drawImage(bitmap, 0, 0, aw, ah)
+    const actx = context2d(a)
+    actx.drawImage(pic.source, 0, 0, aw, ah)
     const rgba = actx.getImageData(0, 0, aw, ah).data
     const box = findReceiptBox({ data: toWhiteness(rgba, aw, ah, 4), width: aw, height: ah }) ?? {
       x: 0,
@@ -58,12 +96,19 @@ async function prepare(file: File): Promise<Gray> {
     const sy = box.y / scale
     const sw = box.width / scale
     const sh = box.height / scale
-    const tw = ocrTargetWidth(sw)
-    const th = Math.round((sh / sw) * tw)
+    // Long receipts are tall: shrink if needed so the image stays within phone memory limits.
+    let tw = ocrTargetWidth(sw)
+    let th = Math.round((sh / sw) * tw)
+    if (tw * th > OCR_MAX_PIXELS) {
+      const k = Math.sqrt(OCR_MAX_PIXELS / (tw * th))
+      tw = Math.round(tw * k)
+      th = Math.round(th * k)
+    }
+    a.width = a.height = 0 // release the analysis canvas before allocating the next one
     const c = canvas(tw, th)
-    const ctx = c.getContext('2d', { willReadFrequently: true })!
+    const ctx = context2d(c)
     ctx.imageSmoothingQuality = 'high'
-    ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, tw, th)
+    ctx.drawImage(pic.source, sx, sy, sw, sh, 0, 0, tw, th)
     const px = ctx.getImageData(0, 0, tw, th).data
 
     // 3. Grayscale + contrast stretch.
@@ -72,9 +117,10 @@ async function prepare(file: File): Promise<Gray> {
       gray[i] = (px[p] * 299 + px[p + 1] * 587 + px[p + 2] * 114) / 1000
     }
     stretchContrast(gray)
+    c.width = c.height = 0
     return { data: gray, width: tw, height: th }
   } finally {
-    bitmap.close()
+    pic.close()
   }
 }
 

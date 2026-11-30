@@ -217,7 +217,8 @@ export function ocrTargetWidth(cropWidth: number): number {
  */
 export function adaptiveThreshold(img: Gray, windowFraction = 1 / 16, sensitivity = 12): Uint8Array {
   const { width: w, height: h, data } = img
-  const integral = new Float64Array((w + 1) * (h + 1))
+  // Uint32 is enough for up to ~16.8M pixels (255 * pixels < 2^32) and uses half the memory.
+  const integral = (w * h < 16_000_000 ? new Uint32Array((w + 1) * (h + 1)) : new Float64Array((w + 1) * (h + 1)))
   for (let y = 1; y <= h; y++) {
     let row = 0
     for (let x = 1; x <= w; x++) {

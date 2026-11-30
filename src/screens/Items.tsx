@@ -60,9 +60,12 @@ export default function Items({ bill }: { bill: Bill }) {
       )
     } catch (err) {
       console.error(err)
+      const reason = err instanceof Error ? err.message : String(err)
       setScanMessage({
         ok: false,
-        text: 'Scanning failed. The first scan needs internet to download the text reader. You can still add items by hand.',
+        text: !navigator.onLine
+          ? "You're offline. The first scan needs internet to download the text reader (after that it works offline). You can still add items by hand."
+          : `Scanning failed: ${reason || 'unknown error'}. You can still add items by hand.`,
       })
     } finally {
       setScanStatus(null)
