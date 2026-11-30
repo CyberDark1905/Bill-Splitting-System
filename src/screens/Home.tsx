@@ -171,6 +171,11 @@ export default function Home({
           })}
         </ul>
       )}
+
+      <p className="mt-10 mb-4 text-center text-xs text-muted">
+        Version {__APP_VERSION__} ·{' '}
+        {new Date(__BUILD_DATE__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+      </p>
     </div>
   )
 }

@@ -47,6 +47,11 @@ export default defineConfig({
       },
     }),
   ],
+  define: {
+    // Shown on the Home screen so we can tell which version a phone is running.
+    __APP_VERSION__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 7)),
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+  },
   server: { host: true },
   test: {
     environment: 'node',
