@@ -67,6 +67,38 @@ describe('parseSpokenOrders: how speech-to-text returns orders (one run of words
     expect(brief('teh tarik 2.80\nroti canai 1.50')).toEqual(['1x Teh Tarik 2.80', '1x Roti Canai 1.50'])
   })
 
+  it('reads the "1 fried rice 2 ringgit 80 cents" style, however the phone writes it', () => {
+    const want = ['1x Fried Rice 2.80', '2x Ice Water 0.50']
+    expect(brief('1 fried rice 2 ringgit 80 cents 2 ice water 50 cents')).toEqual(want)
+    expect(brief('one fried rice two ringgit eighty cents two ice water fifty cents')).toEqual(want)
+    expect(brief('1 Fried rice, 2 ringgit 80 cents. 2 Ice water, 50 cents.')).toEqual(want)
+    expect(brief('1 fried rice $2.80 2 ice water 50¢')).toEqual(want)
+    expect(brief('1 fried rice 2 ringgit $0.80 2 ice water $0.50')).toEqual(want)
+    expect(brief('1 fried rice 2 ringgit 80 2 ice water 50 sen')).toEqual(want)
+    // common mishearings: "to" for two, "ring it", "sense"
+    expect(brief('one fried rice to ringgit eighty cents to ice water fifty cents')).toEqual(want)
+    expect(brief('1 fried rice 2 ring it 80 sense 2 ice water 50 sense')).toEqual(want)
+    expect(brief('1 fried rice 2 ringgits 80 cents 2 ice water 50 cents')).toEqual(want)
+  })
+
+  it('does not swallow the next quantity after ringgit', () => {
+    expect(brief('one chicken chop fifteen ringgit three teh o ais seven ringgit fifty cents')).toEqual([
+      '1x Chicken Chop 15.00',
+      '3x Teh O Ais 7.50',
+    ])
+    expect(brief('one fried rice two ringgit eighty two ice water fifty cents')).toEqual([
+      '1x Fried Rice 2.80 ?',
+      '2x Ice Water 0.50',
+    ])
+    expect(brief('nasi lemak five ringgit five cents')).toEqual(['1x Nasi Lemak 5.05'])
+  })
+
+  it('multiplies a price said with "each"', () => {
+    expect(brief('2 ice water 50 cents each')).toEqual(['2x Ice Water 1.00'])
+    expect(brief('2 ice water each 50 cents')).toEqual(['2x Ice Water 1.00'])
+    expect(brief('1 fried rice 2 ringgit 80 cents each')).toEqual(['1x Fried Rice 2.80'])
+  })
+
   it('keeps an item with no price so it can be filled in', () => {
     expect(brief('teh tarik next roti canai one fifty')).toEqual(['1x Teh Tarik 0.00 ?', '1x Roti Canai 1.50'])
   })

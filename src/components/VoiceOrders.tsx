@@ -5,6 +5,8 @@ import { isSpeechSupported, speechErrorMessage, startListening, type Listening }
 import { IconCheck, IconMic, IconPlus, IconStop } from './icons'
 import { Banner, Button, Card, inputClass } from './ui'
 
+const EXAMPLES = ['1 fried rice, 2 ringgit 80 cents', '2 ice water, 50 cents']
+
 /**
  * "Say the orders": speak (or dictate / type) items with prices, check the list, add them.
  * Uses the phone's free built-in speech recognition where available; the text box works
@@ -14,12 +16,15 @@ export default function VoiceOrders({ onAdd }: { onAdd: (items: { name: string; 
   const supported = useMemo(() => isSpeechSupported(), [])
   const [text, setText] = useState('')
   const [interim, setInterim] = useState('')
-  const [listening, setListening] = useState<Listening | null>(null)
+  const [phase, setPhase] = useState<'off' | 'starting' | 'live'>('off')
   const [error, setError] = useState<string | null>(null)
   const [added, setAdded] = useState<number | null>(null)
   const baseRef = useRef('')
+  const listeningRef = useRef<Listening | null>(null)
+  const listening = phase !== 'off'
 
-  useEffect(() => () => listening?.stop(), [listening])
+  // Stop the microphone if you leave the page while it's on.
+  useEffect(() => () => listeningRef.current?.stop(), [])
 
   const shown = interim ? `${text} ${interim}`.trim() : text
   const items = useMemo(() => parseSpokenOrders(shown), [shown])
@@ -30,27 +35,28 @@ export default function VoiceOrders({ onAdd }: { onAdd: (items: { name: string; 
     setError(null)
     setAdded(null)
     baseRef.current = text.trim()
+    // New speech goes on a new line after anything already in the box.
+    const withBase = (spoken: string) => [baseRef.current, spoken].filter(Boolean).join('\n')
     try {
-      const l = startListening({
-        // New speech is appended after anything already in the box.
+      setPhase('starting')
+      listeningRef.current = startListening({
+        onReady: () => setPhase('live'),
         onText: (final, live) => {
-          setText([baseRef.current, final].filter(Boolean).join(baseRef.current ? '\n' : ''))
+          setText(withBase(final))
           setInterim(live)
         },
         onError: (code) => setError(speechErrorMessage(code)),
-        onEnd: () => {
-          setListening(null)
+        onEnd: (final) => {
+          setText(withBase(final))
           setInterim('')
+          setPhase('off')
+          listeningRef.current = null
         },
       })
-      setListening(l)
     } catch (e) {
+      setPhase('off')
       setError(e instanceof Error ? e.message : String(e))
     }
-  }
-
-  const stop = () => {
-    listening?.stop()
   }
 
   const add = () => {
@@ -68,23 +74,39 @@ export default function VoiceOrders({ onAdd }: { onAdd: (items: { name: string; 
         </div>
         <div className="min-w-0">
           <h2 className="text-base leading-6 font-bold tracking-tight">Say the orders</h2>
-          <p className="text-[13px] leading-5 text-muted">
-            Say each item as <span className="font-semibold text-ink-2">“2 teh tarik, 5.60”</span> with a short pause. Free, using
-            your phone's speech recognition.
-          </p>
+          <p className="text-[13px] leading-5 text-muted">Free, using your phone's speech recognition. Friends are matched after.</p>
         </div>
       </div>
 
+      <div className="mt-4 rounded-xl border border-line bg-subtle/60 px-3.5 py-3">
+        <p className="text-xs font-bold tracking-wide text-muted uppercase">Say it like this</p>
+        <ul className="mt-1.5 space-y-1">
+          {EXAMPLES.map((ex) => (
+            <li key={ex} className="text-[15px] leading-6 font-semibold text-ink">
+              “{ex}”
+            </li>
+          ))}
+        </ul>
+        <p className="mt-1.5 text-[13px] leading-5 text-muted">
+          Quantity, name, then price, with a short pause between items. The price is for the whole line; add{' '}
+          <span className="font-semibold text-ink-2">“each”</span> if it's per item.
+        </p>
+      </div>
+
       {supported && (
-        <div className="mt-4">
+        <div className="mt-3">
           {listening ? (
-            <Button variant="primary" className="w-full" onClick={stop} aria-live="polite">
+            <Button variant="primary" className="w-full" onClick={() => listeningRef.current?.stop()} aria-live="polite">
               <span className="relative flex size-2.5">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-on-brand opacity-60 motion-reduce:hidden" />
-                <span className="relative inline-flex size-2.5 rounded-full bg-on-brand" />
+                {phase === 'live' && (
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-on-brand opacity-60 motion-reduce:hidden" />
+                )}
+                <span className={`relative inline-flex size-2.5 rounded-full bg-on-brand ${phase === 'live' ? '' : 'opacity-50'}`} />
               </span>
-              Listening… tap to stop
-              <IconStop className="size-4" />
+              {phase === 'live' ? 'Listening, speak now' : 'Getting ready…'}
+              <span className="ml-auto flex items-center gap-1 text-sm opacity-90">
+                Stop <IconStop className="size-4" />
+              </span>
             </Button>
           ) : (
             <Button variant="primary" className="w-full" onClick={start}>
@@ -101,9 +123,9 @@ export default function VoiceOrders({ onAdd }: { onAdd: (items: { name: string; 
         </span>
         <textarea
           className={`${inputClass} h-auto min-h-24 resize-y py-3 leading-6`}
-          placeholder="teh tarik 2.80, roti canai 1.50, 2 milo ais 8.00"
+          placeholder={EXAMPLES.join('\n')}
           value={shown}
-          readOnly={!!listening}
+          readOnly={listening}
           onChange={(e) => {
             setText(e.target.value)
             setAdded(null)
@@ -145,7 +167,12 @@ export default function VoiceOrders({ onAdd }: { onAdd: (items: { name: string; 
                   {it.name}
                 </span>
                 {it.unsure && <span className="shrink-0 text-xs font-bold text-warn">{it.priceSen ? 'check' : 'no price'}</span>}
-                <span className="shrink-0 font-bold tabular-nums">{formatRM(it.priceSen)}</span>
+                <span className="shrink-0 text-right">
+                  <span className="block font-bold tabular-nums">{formatRM(it.priceSen)}</span>
+                  {it.qty > 1 && it.priceSen > 0 && (
+                    <span className="block text-xs text-muted tabular-nums">{formatRM(Math.round(it.priceSen / it.qty))} each</span>
+                  )}
+                </span>
               </li>
             ))}
           </ul>
@@ -161,11 +188,11 @@ export default function VoiceOrders({ onAdd }: { onAdd: (items: { name: string; 
                 setText('')
                 setInterim('')
               }}
-              disabled={!!listening}
+              disabled={listening}
             >
               Clear
             </Button>
-            <Button variant="primary" className="flex-1" onClick={add} disabled={!!listening}>
+            <Button variant="primary" className="flex-1" onClick={add} disabled={listening}>
               <IconPlus className="size-[18px]" />
               Add {items.length} item{items.length === 1 ? '' : 's'}
             </Button>

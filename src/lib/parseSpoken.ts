@@ -47,6 +47,14 @@ const FIXES: [RegExp, string][] = [
   [/\b(me|mi|mie)\s+goreng\b/g, 'mee goreng'],
   [/\bmaggie\s+goreng\b/g, 'maggi goreng'],
   [/\bnasi\s+gore(ng|n)\b/g, 'nasi goreng'],
+  // "ringgit" and "cents" as English speech services hear them
+  [/\bring\s?(?:it|its|get|gets|git|gits|ged)\b/g, 'ringgit'],
+  [/\b(?:ringgits|ringet|ringette|ringgut|ringit)\b/g, 'ringgit'],
+  [/\b(?:sense|scents?|cent's)\b/g, 'cents'],
+  [/\bsens\b/g, 'sen'],
+  // "to ringgit" → "two ringgit", "for ringgit" → "four ringgit"
+  [/\b(?:to|too)\s+(ringgit|rm)\b/g, 'two $1'],
+  [/\bfor\s+ringgit\b(?!\s+\d+[.,]\d)/g, 'four ringgit'],
 ]
 
 interface Num {
@@ -120,8 +128,17 @@ function readPrice(t: string[], i: number): Price | null {
   if (CURRENCY.has(next ?? '') || currencyFirst) {
     if (CURRENCY.has(next ?? '')) j++
     if (t[j] === 'and') j++
+    // "two ringgit $0.80" (US English writes the cents as dollars)
+    if (t[j] === 'rm' && /^0[.,]\d\d$/.test(t[j + 1] ?? '')) {
+      return { sen: n.value * 100 + Number(t[j + 1].slice(2)), len: j + 2 - i, unsure: false }
+    }
     const c = readNumber(t, j)
-    if (c && c.value < 100) {
+    // "fifteen ringgit three teh o": a single digit after ringgit without "cents" is the next quantity
+    if (c && c.value < 100 && (c.twoDigit || CENTS.has(t[j + c.len] ?? ''))) {
+      // "two ringgit eighty two ice water": 2.80 then "two ice water" (flagged), not 2.82
+      if (c.compound && isNameWord(t[j + c.len])) {
+        return { sen: n.value * 100 + Math.floor(c.value / 10) * 10, len: j + 1 - i, unsure: true }
+      }
       j += c.len
       if (CENTS.has(t[j] ?? '')) j++
       return { sen: n.value * 100 + c.value, len: j - i, unsure: false }
@@ -180,6 +197,8 @@ function titleCase(s: string): string {
 
 export function normaliseSpeech(text: string): string[] {
   let s = ` ${text.toLowerCase()} `
+    .replace(/\$\s?(\d)/g, ' rm $1') // "$2.80": US English speech writes ringgit amounts as dollars
+    .replace(/(\d)\s?¢/g, '$1 cents')
   for (const [re, to] of FIXES) s = s.replace(re, to)
   s = s
     .replace(/\brm\s?(\d)/g, 'rm $1') // "rm12" → "rm 12"
@@ -191,6 +210,8 @@ export function normaliseSpeech(text: string): string[] {
     .replace(/\.(?!\d)/g, ' | ')
     .replace(/[^a-z0-9.,|\s-]/g, ' ')
     .replace(/-/g, ' ')
+    // "to ice water" at the start of an item → "two ice water"
+    .replace(/(^|\||\bcents?|\bsen|\bringgit|\d[.,]\d\d)\s+(?:to|too)\s+(?=[a-z])/g, '$1 two ')
   return s.split(/\s+/).filter(Boolean)
 }
 
@@ -243,10 +264,21 @@ export function parseSpokenOrders(text: string): SpokenItem[] {
     if (name.length > 0) {
       const p = readPrice(t, i)
       if (p) {
-        items.push({ name: titleCase(trimFiller(name).join(' ')), qty: qty ?? 1, priceSen: p.sen, unsure: p.unsure })
+        // "2 ice water 50 cents each" (or "2 ice water each 50 cents"): a per-item price
+        let each = false
+        if (name[name.length - 1] === 'each') {
+          name.pop()
+          each = true
+        }
+        i += p.len
+        if (t[i] === 'each') {
+          each = true
+          i++
+        }
+        const q = qty ?? 1
+        items.push({ name: titleCase(trimFiller(name).join(' ')), qty: q, priceSen: each ? p.sen * q : p.sen, unsure: p.unsure })
         name = []
         qty = null
-        i += p.len
         continue
       }
     }
