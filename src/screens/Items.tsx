@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { IconCamera, IconCheck, IconImage, IconPlus, IconReceipt, IconTrash } from '../components/icons'
 import { Banner, Button, Card, IconButton, MoneyInput, Progress, SectionTitle, inputClass } from '../components/ui'
 import { formatRM, parseMoney, percentOf } from '../lib/money'
+import VoiceOrders from '../components/VoiceOrders'
 import { useStore } from '../store/useStore'
 import type { Bill, Charge, Item } from '../types'
 
@@ -141,6 +142,9 @@ export default function Items({ bill }: { bill: Bill }) {
           </details>
         )}
       </Card>
+
+      {/* Voice */}
+      <VoiceOrders onAdd={(items) => addItems(bill.id, items)} />
 
       {/* Items */}
       <Card>
