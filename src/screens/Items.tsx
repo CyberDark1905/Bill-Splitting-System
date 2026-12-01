@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { IconCamera, IconCheck, IconImage, IconPlus, IconReceipt, IconTrash } from '../components/icons'
-import { Banner, Button, Card, IconButton, MoneyInput, Progress, SectionTitle, inputClass } from '../components/ui'
+import { Banner, Button, Card, ExpandableCard, IconButton, MoneyInput, Progress, SectionTitle, inputClass } from '../components/ui'
 import { formatRM, parseMoney, percentOf } from '../lib/money'
 import VoiceOrders from '../components/VoiceOrders'
 import { useStore } from '../store/useStore'
@@ -89,19 +89,11 @@ export default function Items({ bill }: { bill: Bill }) {
   return (
     <div className="space-y-3">
       {/* Scan */}
-      <Card>
+      <ExpandableCard icon={<IconReceipt className="size-5" />} title="Scan the receipt">
         <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
         <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
 
-        <div className="flex items-start gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
-            <IconReceipt className="size-5" />
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-base leading-6 font-bold tracking-tight">Scan the receipt</h2>
-            <p className="text-[13px] leading-5 text-muted">Lay it flat, fill the frame, avoid shadows. Runs on your phone.</p>
-          </div>
-        </div>
+        <p className="text-[13px] leading-5 text-muted">Lay it flat, fill the frame, avoid shadows. Runs on your phone.</p>
 
         {scanStatus ? (
           <div className="mt-4 rounded-xl bg-subtle p-4" aria-live="polite">
@@ -141,7 +133,7 @@ export default function Items({ bill }: { bill: Bill }) {
             <pre className="max-h-60 overflow-auto rounded-xl bg-subtle p-3 text-xs whitespace-pre-wrap text-ink-2">{rawText}</pre>
           </details>
         )}
-      </Card>
+      </ExpandableCard>
 
       {/* Voice */}
       <VoiceOrders onAdd={(items) => addItems(bill.id, items)} />

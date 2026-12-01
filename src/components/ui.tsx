@@ -61,6 +61,44 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
   return <section className={`rounded-2xl border border-line bg-surface p-4 ${className}`}>{children}</section>
 }
 
+/**
+ * A card that shows only its icon and title until tapped. The body stays mounted while
+ * closed, so a scan or recording in progress (and typed text) isn't lost.
+ */
+export function ExpandableCard({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  const id = `expand-${title.toLowerCase().replace(/\W+/g, '-')}`
+  return (
+    <section className="rounded-2xl border border-line bg-surface">
+      <button
+        type="button"
+        className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-2xl p-4 text-left transition-colors hover:bg-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">{icon}</span>
+        <h2 className="min-w-0 flex-1 text-base leading-6 font-bold tracking-tight">{title}</h2>
+        <svg
+          viewBox="0 0 24 24"
+          className={`size-5 shrink-0 text-muted transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      <div id={id} hidden={!open} className="px-4 pb-4">
+        {children}
+      </div>
+    </section>
+  )
+}
+
 export function SectionTitle({
   children,
   right,

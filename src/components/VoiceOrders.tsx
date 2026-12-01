@@ -3,7 +3,7 @@ import { formatRM } from '../lib/money'
 import { parseSpokenOrders } from '../lib/parseSpoken'
 import { isSpeechSupported, speechErrorMessage, startListening, type Listening } from '../lib/speech'
 import { IconCheck, IconMic, IconPlus, IconStop } from './icons'
-import { Banner, Button, Card, inputClass } from './ui'
+import { Banner, Button, ExpandableCard, inputClass } from './ui'
 
 const EXAMPLES = ['1 fried rice, 2 ringgit 80 cents', '2 ice water, 50 cents']
 
@@ -67,18 +67,8 @@ export default function VoiceOrders({ onAdd }: { onAdd: (items: { name: string; 
   }
 
   return (
-    <Card>
-      <div className="flex items-start gap-3">
-        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
-          <IconMic className="size-5" />
-        </div>
-        <div className="min-w-0">
-          <h2 className="text-base leading-6 font-bold tracking-tight">Say the orders</h2>
-          <p className="text-[13px] leading-5 text-muted">Free, using your phone's speech recognition. Friends are matched after.</p>
-        </div>
-      </div>
-
-      <div className="mt-4 rounded-xl border border-line bg-subtle/60 px-3.5 py-3">
+    <ExpandableCard icon={<IconMic className="size-5" />} title="Say the orders">
+      <div className="rounded-xl border border-line bg-subtle/60 px-3.5 py-3">
         <p className="text-xs font-bold tracking-wide text-muted uppercase">Say it like this</p>
         <ul className="mt-1.5 space-y-1">
           {EXAMPLES.map((ex) => (
@@ -118,10 +108,12 @@ export default function VoiceOrders({ onAdd }: { onAdd: (items: { name: string; 
       )}
 
       <label className="mt-3 block">
-        <span className="mb-1.5 block text-[13px] font-semibold text-ink-2">
-          {supported ? 'What I heard (you can edit it)' : "Type, or tap your keyboard's 🎤 key and speak"}
-        </span>
+        {/* Phones without built-in recognition still need to know about the keyboard's 🎤 key. */}
+        {!supported && (
+          <span className="mb-1.5 block text-[13px] font-semibold text-ink-2">Type, or tap your keyboard's 🎤 key and speak</span>
+        )}
         <textarea
+          aria-label="Orders"
           className={`${inputClass} h-auto min-h-24 resize-y py-3 leading-6`}
           placeholder={EXAMPLES.join('\n')}
           value={shown}
@@ -199,6 +191,6 @@ export default function VoiceOrders({ onAdd }: { onAdd: (items: { name: string; 
           </div>
         </div>
       )}
-    </Card>
+    </ExpandableCard>
   )
 }
