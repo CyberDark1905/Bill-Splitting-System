@@ -29,6 +29,7 @@ interface Recognition {
   interimResults: boolean
   maxAlternatives: number
   onstart: (() => void) | null
+  onaudiostart: (() => void) | null
   onresult: ((e: RecognitionEvent) => void) | null
   onerror: ((e: RecognitionErrorEvent) => void) | null
   onend: (() => void) | null
@@ -86,6 +87,16 @@ const join = (...parts: string[]) =>
     .filter(Boolean)
     .join(' ')
 
+const detach = (r: Recognition) => {
+  r.onstart = r.onaudiostart = r.onresult = r.onerror = r.onend = null
+}
+
+// A recogniser from an earlier tap that hasn't fully let go of the microphone makes the next one
+// hear nothing on some phones. Track it, so a new start can shut it down and give the mic a moment.
+let lingering: Recognition | null = null
+let lastEndAt = 0
+const SETTLE_MS = 400
+
 /**
  * Start listening. Must be called from a tap (phones require it).
  * - `onReady`: the microphone is live; tell the user to speak.
@@ -113,15 +124,44 @@ export function startListening(opts: {
   let failed = false
   let done = false
   let rec: Recognition | null = null
+  let running = false // between start() and that recogniser's onend
+  let timer: ReturnType<typeof setTimeout> | undefined // pending start, ready or stop fallback
+  let readyTimer: ReturnType<typeof setTimeout> | undefined
 
   const emit = () => opts.onText(join(committed, sessionFinal), sessionInterim)
+  const commit = () => {
+    // Keep words that were shown but never finalised (iPhone drops them on stop).
+    committed = join(committed, sessionFinal, sessionInterim)
+    sessionFinal = ''
+    sessionInterim = ''
+  }
   const finish = () => {
     if (done) return
     done = true
+    clearTimeout(timer)
+    clearTimeout(readyTimer)
+    const r = rec
+    if (r && running) {
+      // Still holding the microphone: shut it down for real before anyone starts again.
+      detach(r)
+      lingering = r
+      r.onend = () => {
+        if (lingering === r) lingering = null
+        lastEndAt = Date.now()
+      }
+      try {
+        r.abort()
+      } catch {
+        lingering = null
+      }
+    } else {
+      lastEndAt = Date.now()
+    }
     opts.onEnd(committed)
   }
 
   const begin = () => {
+    if (done) return
     const r = new Ctor()
     rec = r
     r.lang = lang
@@ -132,7 +172,16 @@ export function startListening(opts: {
     sessionInterim = ''
     heardInSession = false
 
-    r.onstart = () => opts.onReady()
+    // "Ready" once audio is actually being captured, so the first words aren't lost.
+    // Some browsers never report that, so fall back to shortly after the start.
+    const ready = () => {
+      clearTimeout(readyTimer)
+      if (!done) opts.onReady()
+    }
+    r.onstart = () => {
+      readyTimer = setTimeout(ready, 600)
+    }
+    r.onaudiostart = ready
     r.onresult = (e) => {
       // Rebuild from all of this session's results each time (phones re-deliver earlier ones).
       let f = ''
@@ -159,15 +208,25 @@ export function startListening(opts: {
       if (!refusedRestart) opts.onError(e.error)
     }
     r.onend = () => {
-      // Keep words that were shown but never finalised (iPhone drops them on stop).
-      committed = join(committed, sessionFinal, sessionInterim)
-      sessionFinal = ''
-      sessionInterim = ''
+      running = false
+      clearTimeout(readyTimer)
+      commit()
       silentSessions = heardInSession ? 0 : silentSessions + 1
       emit()
       // Phones stop after a short pause: carry on until tapped stop, or about 15 seconds of silence.
       if (!stopped && !failed && silentSessions < 3 && restarts < 60) {
         restarts++
+        if (android) {
+          // Android's recogniser reports "busy" if asked again straight away.
+          timer = setTimeout(() => {
+            try {
+              begin()
+            } catch {
+              finish()
+            }
+          }, 250)
+          return
+        }
         try {
           begin()
           return
@@ -179,17 +238,58 @@ export function startListening(opts: {
       finish()
     }
     r.start()
+    running = true
   }
 
-  begin()
+  // Shut down anything left over from the last time, then start once the microphone is free.
+  let wait = Math.max(0, SETTLE_MS - (Date.now() - lastEndAt))
+  if (lingering) {
+    try {
+      lingering.abort()
+    } catch {
+      // already gone
+    }
+    lingering = null
+    wait = SETTLE_MS
+  }
+  if (wait > 0) {
+    timer = setTimeout(() => {
+      try {
+        begin()
+      } catch (e) {
+        opts.onError(e instanceof Error ? e.message : String(e))
+        finish()
+      }
+    }, wait)
+  } else {
+    begin()
+  }
+
   return {
     stop: () => {
+      if (done) return
       stopped = true
+      if (!running) {
+        // Between sessions (or not started yet): nothing to wait for.
+        commit()
+        emit()
+        finish()
+        return
+      }
       try {
         rec?.stop()
       } catch {
+        commit()
         finish()
+        return
       }
+      // Normally onend follows within a moment. If the phone never sends it, end anyway.
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        commit()
+        emit()
+        finish()
+      }, 1500)
     },
   }
 }

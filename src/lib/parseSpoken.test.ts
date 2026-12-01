@@ -74,6 +74,12 @@ describe('parseSpokenOrders: how speech-to-text returns orders (one run of words
     expect(brief('1 Fried rice, 2 ringgit 80 cents. 2 Ice water, 50 cents.')).toEqual(want)
     expect(brief('1 fried rice $2.80 2 ice water 50¢')).toEqual(want)
     expect(brief('1 fried rice 2 ringgit $0.80 2 ice water $0.50')).toEqual(want)
+    // iPhone/Android in US English often write the cents as "$.80"
+    expect(brief('1 Fried rice two ringgit $.80 2 ice water $.50')).toEqual(want)
+    expect(brief('1 fried rice 2 ringgit and $.80 cents 2 ice water 50 cents')).toEqual(want)
+    expect(brief('1 fried rice 2 ringgit .80 2 ice water .50')).toEqual(want)
+    expect(brief('1 fried rice 2 ringgit 0.80 cents 2 ice water 0.50 cents')).toEqual(want)
+    expect(brief('1 fried rice RM2 $.80 2 ice water $.50')).toEqual(want)
     expect(brief('1 fried rice 2 ringgit 80 2 ice water 50 sen')).toEqual(want)
     // common mishearings: "to" for two, "ring it", "sense"
     expect(brief('one fried rice to ringgit eighty cents to ice water fifty cents')).toEqual(want)

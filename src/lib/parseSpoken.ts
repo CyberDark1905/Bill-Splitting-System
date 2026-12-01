@@ -116,7 +116,7 @@ function readPrice(t: string[], i: number): Price | null {
   const dec = t[j]?.match(/^(\d{1,5})[.,](\d{1,2})$/)
   if (dec) {
     j++
-    if (CURRENCY.has(t[j] ?? '')) j++
+    if (CURRENCY.has(t[j] ?? '') || CENTS.has(t[j] ?? '')) j++
     return { sen: Number(dec[1]) * 100 + Number(dec[2].padEnd(2, '0')), len: j - i, unsure: false }
   }
   const n = readNumber(t, j)
@@ -128,9 +128,13 @@ function readPrice(t: string[], i: number): Price | null {
   if (CURRENCY.has(next ?? '') || currencyFirst) {
     if (CURRENCY.has(next ?? '')) j++
     if (t[j] === 'and') j++
-    // "two ringgit $0.80" (US English writes the cents as dollars)
-    if (t[j] === 'rm' && /^0[.,]\d\d$/.test(t[j + 1] ?? '')) {
-      return { sen: n.value * 100 + Number(t[j + 1].slice(2)), len: j + 2 - i, unsure: false }
+    // "two ringgit $0.80" / "two ringgit $.80" / "two ringgit .80" (US English writes the cents as dollars)
+    const skipRm = t[j] === 'rm' ? 1 : 0
+    const cents = t[j + skipRm]?.match(/^0[.,](\d{1,2})$/)
+    if (cents) {
+      j += skipRm + 1
+      if (CENTS.has(t[j] ?? '')) j++
+      return { sen: n.value * 100 + Number(cents[1].padEnd(2, '0')), len: j - i, unsure: false }
     }
     const c = readNumber(t, j)
     // "fifteen ringgit three teh o": a single digit after ringgit without "cents" is the next quantity
@@ -197,7 +201,9 @@ function titleCase(s: string): string {
 
 export function normaliseSpeech(text: string): string[] {
   let s = ` ${text.toLowerCase()} `
+    .replace(/\$\s?[.,](\d)/g, ' rm 0.$1') // "$.80": cents written as dollars with no leading zero
     .replace(/\$\s?(\d)/g, ' rm $1') // "$2.80": US English speech writes ringgit amounts as dollars
+    .replace(/(^|\s)[.,](\d)/g, '$1 0.$2') // a bare ".80"
     .replace(/(\d)\s?¢/g, '$1 cents')
   for (const [re, to] of FIXES) s = s.replace(re, to)
   s = s
