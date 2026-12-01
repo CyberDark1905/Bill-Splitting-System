@@ -46,7 +46,7 @@ export default function Assign({ bill }: { bill: Bill }) {
     <div className="space-y-3">
       {/* Friend picker */}
       <div className="sticky top-[var(--header-h,7rem)] z-10 -mx-4 -mt-4 border-b border-line bg-canvas/95 px-4 pt-3 pb-3 backdrop-blur-md">
-        <p className="mb-2 text-xs font-bold tracking-wide text-muted uppercase">Who's this for?</p>
+        <p className="mb-2 text-xs font-medium text-muted">Who's this for?</p>
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5">
           {bill.participants.map((p, i) => {
             const isSel = selected.includes(p.id)
@@ -62,8 +62,8 @@ export default function Assign({ bill }: { bill: Bill }) {
               >
                 <Avatar name={p.name} index={i} size="md" className={isSel ? 'ring-2 ring-white/80' : ''} />
                 <span className="text-left leading-tight">
-                  <span className="block text-sm font-bold">{p.name}</span>
-                  <span className={`block text-xs font-semibold tabular-nums ${isSel ? 'text-white/90' : 'text-muted'}`}>
+                  <span className="block text-sm font-medium">{p.name}</span>
+                  <span className={`block text-xs font-medium font-mono tabular-nums ${isSel ? 'text-white/90' : 'text-muted'}`}>
                     {formatRM(totalOf.get(p.id) ?? 0)}
                   </span>
                 </span>
@@ -74,7 +74,7 @@ export default function Assign({ bill }: { bill: Bill }) {
         </div>
         <p
           aria-live="polite"
-          className={`mt-2 text-[13px] transition-colors duration-150 ${hint ? 'font-bold text-owed' : 'text-muted'}`}
+          className={`mt-2 text-[13px] transition-colors duration-150 ${hint ? 'font-medium text-owed' : 'text-muted'}`}
         >
           {selected.length === 0
             ? 'Pick a friend above, then tap their items.'
@@ -87,13 +87,13 @@ export default function Assign({ bill }: { bill: Bill }) {
       {/* Progress */}
       <div className="rounded-2xl border border-line bg-surface p-4">
         <div className="mb-2 flex items-center justify-between text-sm">
-          <span className="font-bold">
+          <span className="font-medium">
             {matched} of {bill.items.length} items matched
           </span>
           {unassignedSen > 0 ? (
-            <span className="font-semibold text-warn">{formatRM(unassignedSen)} left</span>
+            <span className="font-medium text-warn">{formatRM(unassignedSen)} left</span>
           ) : (
-            <span className="flex items-center gap-1 font-bold text-brand">
+            <span className="flex items-center gap-1 font-medium text-brand">
               <IconCheck className="size-4" /> All done
             </span>
           )}
@@ -124,7 +124,7 @@ export default function Assign({ bill }: { bill: Bill }) {
                 {unassigned && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-amber-400" />}
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="text-[15px] font-bold">
+                    <div className="text-[15px] font-medium">
                       {item.qty > 1 && <span className="text-muted">{item.qty}× </span>}
                       {item.name}
                     </div>
@@ -133,9 +133,9 @@ export default function Assign({ bill }: { bill: Bill }) {
                         Shared by {who.length} · {formatRM(parts[0])} each
                       </div>
                     )}
-                    {unassigned && <div className="text-[13px] font-semibold text-warn">Not matched yet</div>}
+                    {unassigned && <div className="text-[13px] font-medium text-warn">Not matched yet</div>}
                   </div>
-                  <div className="shrink-0 text-[15px] font-extrabold tabular-nums">{formatRM(item.priceSen)}</div>
+                  <div className="shrink-0 text-[15px] font-medium font-mono tabular-nums">{formatRM(item.priceSen)}</div>
                 </div>
 
                 {(who.length > 0 || item.qty > 1) && (
@@ -143,7 +143,7 @@ export default function Assign({ bill }: { bill: Bill }) {
                     {who.map((id) => (
                       <span
                         key={id}
-                        className={`inline-flex items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-0.5 text-xs font-bold ring-1 ${tone(indexOf.get(id)!).soft}`}
+                        className={`inline-flex items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-0.5 text-xs font-medium ring-1 ${tone(indexOf.get(id)!).soft}`}
                       >
                         <Avatar name={nameOf.get(id)!} index={indexOf.get(id)!} size="xs" />
                         {nameOf.get(id)}
@@ -154,7 +154,7 @@ export default function Assign({ bill }: { bill: Bill }) {
                       <button
                         type="button"
                         aria-label={`Clear people from ${item.name}`}
-                        className="min-h-11 rounded-xl px-3 text-[13px] font-semibold text-muted transition-colors duration-150 hover:bg-subtle hover:text-ink"
+                        className="min-h-11 rounded-xl px-3 text-[13px] font-medium text-muted transition-colors duration-150 hover:bg-subtle hover:text-ink"
                         onClick={(e) => {
                           e.stopPropagation()
                           updateItem(bill.id, item.id, { assignees: [] })
@@ -166,7 +166,7 @@ export default function Assign({ bill }: { bill: Bill }) {
                     {item.qty > 1 && (
                       <button
                         type="button"
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3 text-[13px] font-bold text-ink-2 transition-colors duration-150 hover:bg-subtle"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink-2 transition-colors duration-150 hover:bg-subtle"
                         onClick={(e) => {
                           e.stopPropagation()
                           splitItemQuantity(bill.id, item.id)
@@ -244,8 +244,8 @@ function ChargeRow({
         onClick={onToggleOpen}
       >
         <div className="min-w-0">
-          <div className="text-[15px] font-bold">{charge.label}</div>
-          <div className={`text-[13px] ${who.length === 0 ? 'font-bold text-owed' : 'text-muted'}`}>
+          <div className="text-[15px] font-medium">{charge.label}</div>
+          <div className={`text-[13px] ${who.length === 0 ? 'font-medium text-owed' : 'text-muted'}`}>
             {who.length === 0
               ? 'Nobody selected'
               : `${who.length} ${who.length === 1 ? 'person' : 'people'} · ${formatRM(each)} each`}
@@ -255,7 +255,7 @@ function ChargeRow({
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <span className="text-[15px] font-extrabold tabular-nums">{formatRM(charge.amountSen)}</span>
+          <span className="text-[15px] font-medium font-mono tabular-nums">{formatRM(charge.amountSen)}</span>
           <IconChevronDown className={`size-4 text-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
         </div>
       </button>
@@ -263,7 +263,7 @@ function ChargeRow({
       {open && (
         <div className="px-3 pb-3">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="text-[13px] font-bold text-ink-2">Split between how many people?</span>
+            <span className="text-[13px] font-medium text-ink-2">Split between how many people?</span>
             <div className="flex gap-1">
               {[
                 { label: 'All', value: ids },
@@ -272,7 +272,7 @@ function ChargeRow({
                 <button
                   key={b.label}
                   type="button"
-                  className="min-h-11 rounded-xl border border-line-strong bg-surface px-3.5 text-[13px] font-bold transition-colors duration-150 hover:bg-subtle"
+                  className="min-h-11 rounded-xl border border-line-strong bg-surface px-3.5 text-[13px] font-medium transition-colors duration-150 hover:bg-subtle"
                   onClick={() => onChange(b.value)}
                 >
                   {b.label}
@@ -298,7 +298,7 @@ function ChargeRow({
                     }`}
                   >
                     <Avatar name={p.name} index={i} size="sm" muted={!checked} />
-                    <span className={`min-w-0 flex-1 truncate text-sm font-semibold ${checked ? 'text-ink' : 'text-muted line-through'}`}>
+                    <span className={`min-w-0 flex-1 truncate text-sm font-medium ${checked ? 'text-ink' : 'text-muted line-through'}`}>
                       {p.name}
                     </span>
                     <span onClick={(e) => e.stopPropagation()}>

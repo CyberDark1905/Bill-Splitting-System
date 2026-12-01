@@ -18,7 +18,7 @@ export function getThemeChoice(): ThemeChoice {
 export function applyTheme(choice: ThemeChoice) {
   const dark = choice === 'dark' || (choice === 'system' && media().matches)
   document.documentElement.classList.toggle('dark', dark)
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0b1120' : '#f3f4f6')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#161513' : '#f7f4ee')
 }
 
 /** Current theme choice + setter. "system" follows the phone's light/dark setting live. */

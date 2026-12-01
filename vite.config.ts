@@ -16,7 +16,7 @@ export default defineConfig({
         name: 'Split Bill',
         short_name: 'Split Bill',
         description: 'Scan a receipt, match items to friends, copy who owes what.',
-        theme_color: '#f3f4f6',
+        theme_color: '#f7f4ee',
         background_color: '#1f55e6',
         display: 'standalone',
         start_url: '/',
@@ -29,7 +29,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // woff2 so the self-hosted Plus Jakarta Sans font works offline too.
+        // woff2 so the self-hosted Figtree and IBM Plex Mono fonts work offline too.
         globPatterns: ['**/*.{js,css,html,svg,png,wasm,woff2}'],
         // Tesseract downloads its worker, WASM core and English language data from CDNs on
         // first scan; cache them so scanning keeps working offline afterwards.

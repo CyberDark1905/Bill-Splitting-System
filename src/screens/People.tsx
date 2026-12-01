@@ -70,7 +70,7 @@ export default function People({ bill }: { bill: Bill }) {
             <button
               type="button"
               aria-pressed={manage}
-              className={`min-h-11 rounded-xl px-4 text-sm font-bold transition-colors duration-150 ${
+              className={`min-h-11 rounded-xl px-4 text-sm font-medium transition-colors duration-150 ${
                 manage ? 'bg-brand text-on-brand hover:bg-brand-press' : 'border border-line-strong bg-surface text-ink hover:bg-subtle'
               }`}
               onClick={() => {
@@ -146,7 +146,7 @@ export default function People({ bill }: { bill: Bill }) {
                     className="min-h-11 min-w-0 flex-1 text-left"
                     onClick={() => !manage && toggleParticipant(bill.id, f)}
                   >
-                    <span className={`block truncate text-[15px] font-semibold ${checked ? 'text-ink' : 'text-muted'}`}>{f.name}</span>
+                    <span className={`block truncate text-[15px] font-medium ${checked ? 'text-ink' : 'text-muted'}`}>{f.name}</span>
                     {(isMe || isPayer) && (
                       <span className="text-xs text-muted">
                         {[isMe && 'You', isPayer && 'Paid the bill'].filter(Boolean).join(' · ')}
@@ -191,7 +191,7 @@ export default function People({ bill }: { bill: Bill }) {
                     onClick={() => setPayer(bill.id, f.id)}
                     aria-pressed={isPayer}
                     aria-label={isPayer ? `${f.name} paid the bill` : `Set ${f.name} as the one who paid`}
-                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-[13px] font-bold transition-colors duration-150 ${
+                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium transition-colors duration-150 ${
                       isPayer
                         ? 'border border-brand-line bg-brand-soft text-brand-ink'
                         : 'text-muted hover:bg-subtle hover:text-ink'
@@ -208,7 +208,7 @@ export default function People({ bill }: { bill: Bill }) {
       </Card>
 
       <p className="px-3 text-center text-[13px] leading-5 text-muted">
-        Names are saved on this phone. Tip: tap <span className="font-semibold text-ink-2">Edit names</span> to rename “Me”
+        Names are saved on this phone. Tip: tap <span className="font-medium text-ink-2">Edit names</span> to rename “Me”
         to your own name.
       </p>
     </div>

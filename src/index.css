@@ -1,92 +1,125 @@
-@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/figtree";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
 @import "tailwindcss";
 
 /*
- * Design tokens (from ui-ux-pro-max → "Expense Splitter / Bill Split":
- * flat + vibrant block-based, success green + alert red + neutral grey + avatar accents,
- * Plus Jakarta Sans). Components use these semantic names, never raw hex.
- * All text colours are checked for ≥4.5:1 contrast on surface and canvas.
+ * Design tokens. Direction (unslop pass): the thermal receipt at the end of a meal.
+ * Warm paper-grey neutrals, one green accent for "paid / go", amounts set in a till-print
+ * mono, and a torn receipt edge as the one signature detail.
+ * Components use these semantic names, never raw hex. Text colours are ≥4.5:1 on surface.
  */
 @theme {
-  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif,
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Surfaces */
-  --color-canvas: #f3f4f6; /* app background */
-  --color-surface: #ffffff; /* cards */
-  --color-subtle: #f3f4f6; /* inputs, inset blocks */
-  --color-line: #e5e7eb; /* hairlines, card borders */
-  --color-line-strong: #c7ccd3; /* control borders (≥3:1 non-text on white) */
+  /* Surfaces (warm ramp) */
+  --color-canvas: #f7f4ee; /* app background */
+  --color-surface: #fdfbf7; /* cards */
+  --color-subtle: #efe9df; /* inputs, inset blocks, raised rows */
+  --color-line: #e6e1d8; /* hairlines, card borders */
+  --color-line-strong: #c9c0b2; /* control borders */
 
   /* Text */
-  --color-ink: #0f172a; /* primary text — 17.9:1 */
-  --color-ink-2: #334155; /* secondary text — 10.4:1 */
-  --color-muted: #5b6474; /* helper text — 5.9:1 on white, 5.4:1 on canvas */
+  --color-ink: #1f1b16; /* primary — 16.5:1 */
+  --color-ink-2: #5e554a; /* secondary — 7.2:1 */
+  --color-muted: #736a5e; /* meta and captions — 5.2:1 */
 
-  /* Brand / success (paid, primary actions) */
-  --color-brand: #047857; /* white on brand 5.5:1 */
-  --color-on-brand: #ffffff; /* text/icons on a brand fill */
+  /* Accent: paid back, primary action */
+  --color-brand: #047857; /* white on brand 5.4:1 */
+  --color-on-brand: #ffffff;
   --color-brand-press: #065f46;
-  --color-brand-soft: #ecfdf5;
-  --color-brand-ink: #065f46; /* text on brand-soft 7.6:1 */
-  --color-brand-line: #a7f3d0;
+  --color-brand-soft: #e7f2ea;
+  --color-brand-ink: #065f46;
+  --color-brand-line: #b4d9c1;
 
   /* Owed / destructive */
-  --color-owed: #b91c1c; /* 6.5:1 */
-  --color-owed-soft: #fef2f2;
-  --color-owed-line: #fecaca;
+  --color-owed: #b42318;
+  --color-owed-soft: #fbeeea;
+  --color-owed-line: #f1c5bd;
 
-  /* Warning (unmatched) */
-  --color-warn: #92400e; /* 7.1:1 */
-  --color-warn-soft: #fffbeb;
-  --color-warn-line: #fcd34d;
+  /* Warning (check this) */
+  --color-warn: #8a4b0c;
+  --color-warn-soft: #fbf1df;
+  --color-warn-line: #e8c98f;
 
-  /* Hero block */
-  --color-hero: #0f172a;
-  --color-hero-muted: #cbd5e1; /* 12:1 on hero */
+  /* Receipt paper: the slip on Home and the message on Summary */
+  --color-paper: #fffdf8;
+  --color-paper-ink: #1f1b16;
+  --color-paper-muted: #6b6257;
+  --color-paper-line: #ddd5c7;
 
-  /* Motion tokens */
-  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Motion: one curve everywhere */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* `dark:` utilities follow the .dark class on <html> (set from the theme switch). */
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Dark theme: same token names, dark values. Measured contrast on surface (#131c2e):
- * ink 14.9:1, ink-2 10.6:1, muted 6.5:1, brand text 8.9:1, owed 6.0:1, warn 10.1:1;
- * on-brand text on brand fill 7.7:1.
+ * Dark theme: same token names. Measured on surface (#1c1a18): ink 14.6:1, ink-2 7.4:1,
+ * muted 4.9:1, brand 8.1:1. The receipt paper stays light: it is the one bright thing.
  */
 :root.dark {
   color-scheme: dark;
 
-  --color-canvas: #0b1120;
-  --color-surface: #131c2e;
-  --color-subtle: #1a2438;
-  --color-line: #243049;
-  --color-line-strong: #3a4763;
+  --color-canvas: #161513;
+  --color-surface: #1c1a18;
+  --color-subtle: #262421;
+  --color-line: #2f2c29;
+  --color-line-strong: #4a4640;
 
-  --color-ink: #e8edf5;
-  --color-ink-2: #c3cbd8;
-  --color-muted: #94a0b4;
+  --color-ink: #efe9de;
+  --color-ink-2: #aaa398;
+  --color-muted: #8f897f;
 
-  --color-brand: #34d399;
-  --color-on-brand: #052e1f;
-  --color-brand-press: #6ee7b7;
-  --color-brand-soft: #0b2e24;
-  --color-brand-ink: #6ee7b7;
-  --color-brand-line: #166534;
+  --color-brand: #4cc38a;
+  --color-on-brand: #0b2117;
+  --color-brand-press: #6fd3a2;
+  --color-brand-soft: #16261d;
+  --color-brand-ink: #86dbb0;
+  --color-brand-line: #24503a;
 
-  --color-owed: #f87171;
-  --color-owed-soft: #3a1418;
-  --color-owed-line: #7f1d1d;
+  --color-owed: #ef6a6e;
+  --color-owed-soft: #2c1918;
+  --color-owed-line: #5e2725;
 
-  --color-warn: #fbbf24;
-  --color-warn-soft: #2e2108;
-  --color-warn-line: #78350f;
+  --color-warn: #e8b660;
+  --color-warn-soft: #2a2114;
+  --color-warn-line: #5c4320;
 
-  --color-hero: #1d2940;
-  --color-hero-muted: #cbd5e1;
+  --color-paper: #ebe5d9;
+  --color-paper-ink: #1f1b16;
+  --color-paper-muted: #5f574c;
+  --color-paper-line: #cfc6b6;
+}
+
+/*
+ * The signature: a receipt slip with a torn, zig-zag bottom edge.
+ * Wrap it in .slip-shadow (the mask would cut a box-shadow off).
+ */
+.slip {
+  --tooth: 7px;
+  background: var(--color-paper);
+  color: var(--color-paper-ink);
+  padding-bottom: calc(var(--tooth) + 16px);
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--tooth)) var(--tooth) repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 1px) no-repeat;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--tooth)) var(--tooth) repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 1px) no-repeat;
+}
+.slip-shadow {
+  filter: drop-shadow(0 1px 1px rgb(31 27 22 / 0.08)) drop-shadow(0 8px 20px rgb(31 27 22 / 0.07));
+}
+:root.dark .slip-shadow {
+  filter: drop-shadow(0 8px 20px rgb(0 0 0 / 0.35));
+}
+/* Dashed rule like the ones a till prints between sections */
+.slip-rule {
+  border-top: 1px dashed var(--color-paper-line);
 }
 
 html,
@@ -154,7 +187,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -162,7 +195,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   }
 }
 .animate-rise {
-  animation: rise-in 240ms var(--ease-out-soft) both;
+  animation: rise-in 320ms var(--ease-out-soft) both;
 }
 
 /* Respect reduced-motion: kill non-essential motion */

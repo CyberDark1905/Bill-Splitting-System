@@ -29,20 +29,20 @@ export default function Summary({ bill }: { bill: Bill }) {
   return (
     <div className="space-y-3">
       {/* Totals block */}
-      <section className="rounded-3xl bg-hero p-5 text-white">
+      <Card>
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="text-[13px] font-semibold tracking-wide text-hero-muted uppercase">Bill total</p>
-            <p className="mt-1 text-[32px] leading-none font-extrabold tracking-tight tabular-nums">
+            <p className="text-[13px] leading-5 text-muted">Bill total</p>
+            <p className="mt-1 font-mono text-[32px] leading-none font-medium tracking-[-0.02em] tabular-nums">
               {formatRM(result.grandTotalSen)}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-[13px] font-semibold tracking-wide text-hero-muted uppercase">To collect</p>
-            <p className="mt-1 text-xl leading-none font-bold tabular-nums">{formatRM(owedToYou)}</p>
+            <p className="text-[13px] leading-5 text-muted">To collect</p>
+            <p className="mt-1 font-mono text-xl leading-none font-medium tabular-nums">{formatRM(owedToYou)}</p>
           </div>
         </div>
-      </section>
+      </Card>
 
       {result.balanced && !receiptMismatch ? (
         <Banner tone="ok" icon={<IconCheck className="size-4" />}>
@@ -74,10 +74,15 @@ export default function Summary({ bill }: { bill: Bill }) {
       {/* Message */}
       <Card>
         <SectionTitle hint="Bold amounts stay bold when pasted into WhatsApp">Message</SectionTitle>
-        <div className="max-h-[420px] overflow-auto rounded-xl border border-line bg-subtle/70 px-4 py-3.5 text-[15px] leading-relaxed whitespace-pre-wrap text-ink">
-          <WhatsAppText text={text} />
+        {/* The message, printed as a receipt slip */}
+        <div className="slip-shadow">
+          <div className="slip rounded-t-xl px-4 pt-4">
+            <div className="max-h-[420px] overflow-auto font-mono text-sm leading-6 whitespace-pre-wrap [&_strong]:font-medium">
+              <WhatsAppText text={text} />
+            </div>
+          </div>
         </div>
-        <div className="mt-3 border-t border-line pt-1">
+        <div className="mt-4 border-t border-line pt-1">
           <Toggle
             label="Include my own share"
             checked={bill.includePayerInText}
@@ -87,7 +92,7 @@ export default function Summary({ bill }: { bill: Bill }) {
         <Button variant="primary" size="lg" className="mt-2 w-full" onClick={onCopy}>
           {copied === 'ok' ? <IconCheck className="size-5" /> : <IconCopy className="size-5" />}
           <span aria-live="polite">
-            {copied === 'ok' ? 'Copied!' : copied === 'fail' ? 'Copy failed, select the text instead' : 'Copy message'}
+            {copied === 'ok' ? 'Copied' : copied === 'fail' ? 'Copy failed, select the text instead' : 'Copy message'}
           </span>
         </Button>
       </Card>
@@ -98,8 +103,8 @@ export default function Summary({ bill }: { bill: Bill }) {
           hint={owedToYou > 0 ? `${formatRM(owedToYou)} still to collect` : owers.length ? 'Everyone has paid you back' : undefined}
           right={
             <span
-              className={`rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
-                owers.length > 0 && paidCount === owers.length ? 'bg-brand-soft text-brand-ink' : 'bg-subtle text-ink-2'
+              className={`font-mono text-[13px] leading-6 tabular-nums ${
+                owers.length > 0 && paidCount === owers.length ? 'text-brand-ink' : 'text-muted'
               }`}
             >
               {paidCount}/{owers.length} paid
@@ -130,20 +135,20 @@ export default function Summary({ bill }: { bill: Bill }) {
                 <div className="flex items-center gap-3">
                   <Avatar name={p.name} index={indexOf.get(p.friendId) ?? 0} muted={paid} />
                   <div className="min-w-0 flex-1">
-                    <div className={`truncate text-[15px] font-bold ${paid ? 'text-muted line-through' : ''}`}>{p.name}</div>
+                    <div className={`truncate text-[15px] font-medium ${paid ? 'text-muted line-through' : ''}`}>{p.name}</div>
                     {isPayer ? (
-                      <div className="flex items-center gap-1 text-xs font-semibold text-muted">
+                      <div className="flex items-center gap-1 text-xs font-medium text-muted">
                         <IconWallet className="size-3.5" /> Paid the bill
                       </div>
                     ) : (
                       p.totalSen !== 0 && (
-                        <div className={`text-xs font-semibold ${paid ? 'text-brand' : 'text-owed'}`}>
+                        <div className={`text-xs font-medium ${paid ? 'text-brand' : 'text-owed'}`}>
                           {paid ? 'Paid back' : 'Owes you'}
                         </div>
                       )
                     )}
                   </div>
-                  <div className={`text-base font-extrabold tabular-nums ${paid ? 'text-muted' : ''}`}>{formatRM(p.totalSen)}</div>
+                  <div className={`text-base font-semibold font-mono tabular-nums ${paid ? 'text-muted' : ''}`}>{formatRM(p.totalSen)}</div>
                 </div>
 
                 {lines.length > 0 ? (
@@ -151,7 +156,7 @@ export default function Summary({ bill }: { bill: Bill }) {
                     {lines.map((l, idx) => (
                       <div key={idx} className="flex justify-between gap-3">
                         <dt className="truncate">{l.label}</dt>
-                        <dd className="tabular-nums">{formatRM(l.amount)}</dd>
+                        <dd className="font-mono tabular-nums">{formatRM(l.amount)}</dd>
                       </div>
                     ))}
                   </dl>
@@ -165,7 +170,7 @@ export default function Summary({ bill }: { bill: Bill }) {
                     onClick={() => setPaid(bill.id, p.friendId, !paid)}
                     aria-pressed={paid}
                     aria-label={paid ? `${p.name} has paid, tap to undo` : `Mark ${p.name} as paid`}
-                    className={`mt-3 ml-[52px] inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-sm font-bold transition-[background-color,color,transform] duration-150 active:scale-[0.98] ${
+                    className={`mt-3 ml-[52px] inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-sm font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.98] ${
                       paid
                         ? 'bg-brand-soft text-brand-ink hover:bg-brand-soft/70'
                         : 'border border-line-strong bg-surface text-ink hover:bg-subtle'

@@ -72,7 +72,7 @@ export default function BillEditor({
             <IconChevronLeft className="size-5" />
           </button>
           <div className="min-w-0">
-            <h1 className="truncate text-base leading-tight font-bold">{bill.title || 'New bill'}</h1>
+            <h1 className="truncate text-base leading-tight font-semibold">{bill.title || 'New bill'}</h1>
             <p className="text-xs text-muted">
               {formatDate(bill.date)} · {bill.participants.length} {bill.participants.length === 1 ? 'person' : 'people'}
             </p>
@@ -81,7 +81,7 @@ export default function BillEditor({
 
         {/* Stepper */}
         <nav aria-label="Steps">
-          <ol className="grid grid-cols-4 gap-1 rounded-xl bg-line/80 p-1">
+          <ol className="grid grid-cols-4 gap-1 rounded-xl bg-subtle p-1">
             {STEPS.map((s, i) => {
               const done = i < index
               const active = i === index
@@ -91,25 +91,16 @@ export default function BillEditor({
                     type="button"
                     onClick={() => onStep(s.key)}
                     aria-current={active ? 'step' : undefined}
-                    className={`flex min-h-11 w-full items-center justify-center gap-1 rounded-lg text-[13px] font-bold transition-colors duration-150 ${
+                    aria-label={done ? `${s.label}, done` : undefined}
+                    className={`flex min-h-11 w-full items-center justify-center gap-1 rounded-lg text-[13px] transition-colors duration-150 ${
                       active
-                        ? 'bg-surface text-brand shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
+                        ? 'bg-surface font-medium text-ink shadow-[0_1px_2px_rgb(31_27_22/0.08)]'
                         : done
                           ? 'text-ink-2 hover:bg-surface/60'
                           : 'text-muted hover:bg-surface/60'
                     }`}
                   >
-                    {done ? (
-                      <IconCheck className="size-3.5 text-brand" />
-                    ) : (
-                      <span
-                        className={`inline-flex size-4 items-center justify-center rounded-full text-[10px] tabular-nums ${
-                          active ? 'bg-brand text-on-brand' : 'bg-line-strong/60 text-ink-2'
-                        }`}
-                      >
-                        {i + 1}
-                      </span>
-                    )}
+                    {done && <IconCheck className="size-3.5 shrink-0 text-brand" />}
                     {s.label}
                   </button>
                 </li>

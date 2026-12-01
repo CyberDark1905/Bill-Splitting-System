@@ -97,9 +97,9 @@ export default function Items({ bill }: { bill: Bill }) {
 
         {scanStatus ? (
           <div className="mt-4 rounded-xl bg-subtle p-4" aria-live="polite">
-            <div className="mb-2 flex justify-between text-[13px] font-semibold text-ink-2">
+            <div className="mb-2 flex justify-between text-[13px] font-medium text-ink-2">
               <span>{scanStatus.text}…</span>
-              {scanStatus.progress !== null && <span className="tabular-nums">{Math.round(scanStatus.progress * 100)}%</span>}
+              {scanStatus.progress !== null && <span className="font-mono tabular-nums">{Math.round(scanStatus.progress * 100)}%</span>}
             </div>
             {scanStatus.progress === null ? (
               <div className="h-2 overflow-hidden rounded-full bg-line">
@@ -129,7 +129,7 @@ export default function Items({ bill }: { bill: Bill }) {
         )}
         {rawText && (
           <details className="mt-3 text-[13px] text-muted">
-            <summary className="min-h-11 py-3 font-semibold text-ink-2">What the scanner read</summary>
+            <summary className="min-h-11 py-3 font-medium text-ink-2">What the scanner read</summary>
             <pre className="max-h-60 overflow-auto rounded-xl bg-subtle p-3 text-xs whitespace-pre-wrap text-ink-2">{rawText}</pre>
           </details>
         )}
@@ -142,9 +142,9 @@ export default function Items({ bill }: { bill: Bill }) {
       <Card>
         <SectionTitle
           hint={bill.items.length ? 'Tap an item to edit it' : 'Scan above or add items by hand'}
-          right={<span className="text-base font-bold tabular-nums">{formatRM(subtotal)}</span>}
+          right={<span className="text-base font-medium font-mono tabular-nums">{formatRM(subtotal)}</span>}
         >
-          Items <span className="font-semibold text-muted">· {bill.items.length}</span>
+          Items <span className="font-medium text-muted">· {bill.items.length}</span>
         </SectionTitle>
 
         {bill.items.length > 0 && (
@@ -180,13 +180,13 @@ export default function Items({ bill }: { bill: Bill }) {
           <div className="flex gap-2">
             <Stepper value={qty} onChange={setQty} />
             <div className="relative min-w-0 flex-1">
-              <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[13px] font-semibold text-muted">
+              <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[13px] font-medium text-muted">
                 RM
               </span>
               <input
                 inputMode="decimal"
                 aria-label={qty > 1 ? 'Total price for all' : 'Price'}
-                className={`${inputClass} pl-11 text-right font-semibold tabular-nums`}
+                className={`${inputClass} pl-11 text-right font-medium font-mono tabular-nums`}
                 placeholder={qty > 1 ? 'Total' : '0.00'}
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
@@ -208,7 +208,7 @@ export default function Items({ bill }: { bill: Bill }) {
       <Card>
         <SectionTitle
           hint="Who shares each one is picked on the Match step"
-          right={<span className="text-base font-bold tabular-nums">{formatRM(chargesTotal)}</span>}
+          right={<span className="text-base font-medium font-mono tabular-nums">{formatRM(chargesTotal)}</span>}
         >
           Service, tax & discounts
         </SectionTitle>
@@ -250,12 +250,12 @@ export default function Items({ bill }: { bill: Bill }) {
           <Row label="Items" value={formatRM(subtotal)} />
           <Row label="Service, tax & discounts" value={formatRM(chargesTotal)} />
           <div className="flex items-baseline justify-between border-t border-line pt-3">
-            <dt className="font-bold">Total</dt>
-            <dd className="text-2xl font-extrabold tracking-tight tabular-nums">{formatRM(total)}</dd>
+            <dt className="font-semibold">Total</dt>
+            <dd className="text-2xl font-medium font-mono tabular-nums">{formatRM(total)}</dd>
           </div>
         </dl>
         <label className="mt-4 flex items-center justify-between gap-3">
-          <span className="text-[13px] font-semibold text-ink-2">Total printed on receipt</span>
+          <span className="text-[13px] font-medium text-ink-2">Total printed on receipt</span>
           <MoneyInput
             className="w-36"
             label="Total printed on receipt"
@@ -273,7 +273,7 @@ export default function Items({ bill }: { bill: Bill }) {
           </div>
         )}
         {bill.receiptTotalSen !== null && !mismatch && (
-          <p className="mt-3 flex items-center gap-1.5 text-[13px] font-semibold text-brand">
+          <p className="mt-3 flex items-center gap-1.5 text-[13px] font-medium text-brand">
             <IconCheck className="size-4" /> Matches the receipt
           </p>
         )}
@@ -297,20 +297,17 @@ function ItemRow({ bill, item, open, onOpen }: { bill: Bill; item: Item; open: b
           className="flex min-h-14 w-full items-center gap-3 rounded-xl px-1 py-2.5 text-left transition-colors duration-150 hover:bg-subtle/70 active:bg-subtle"
         >
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[15px] font-semibold">{item.name || 'Untitled item'}</div>
+            <div className="truncate text-[15px] font-medium">{item.name || 'Untitled item'}</div>
             {unit !== null && (
               <div className="text-[13px] text-muted">
                 {item.qty} × {formatRM(unit)}
               </div>
             )}
           </div>
-          {item.qty > 1 && (
-            <span className="rounded-md bg-subtle px-1.5 py-0.5 text-xs font-bold text-ink-2">×{item.qty}</span>
-          )}
-          <span className="text-[15px] font-bold tabular-nums">{formatRM(item.priceSen)}</span>
+          <span className="text-[15px] font-medium font-mono tabular-nums">{formatRM(item.priceSen)}</span>
         </button>
       ) : (
-        <div className="space-y-2 rounded-xl border border-brand-line bg-brand-soft/40 p-3">
+        <div className="space-y-2 rounded-xl border border-line-strong bg-subtle/60 p-3">
           <input
             autoFocus
             aria-label="Item name"
@@ -371,7 +368,7 @@ function ChargeEditor({ bill, charge, subtotal }: { bill: Bill; charge: Charge; 
       <div className="flex items-center gap-1">
         <input
           aria-label="Charge name"
-          className={`${inputClass} h-11 font-semibold`}
+          className={`${inputClass} h-11 font-medium`}
           value={charge.label}
           onChange={(e) => updateCharge(bill.id, charge.id, { label: e.target.value })}
         />
@@ -381,7 +378,7 @@ function ChargeEditor({ bill, charge, subtotal }: { bill: Bill; charge: Charge; 
       </div>
 
       <div className="mt-2 flex items-center gap-2">
-        <div role="group" aria-label="Charge type" className="flex h-11 shrink-0 gap-0.5 overflow-hidden rounded-xl border border-line-strong bg-surface p-0.5 text-[13px] font-bold">
+        <div role="group" aria-label="Charge type" className="flex h-11 shrink-0 gap-0.5 overflow-hidden rounded-xl border border-line-strong bg-surface p-0.5 text-[13px] font-medium">
           {[
             { key: true, label: '%' },
             { key: false, label: 'RM' },
@@ -407,7 +404,7 @@ function ChargeEditor({ bill, charge, subtotal }: { bill: Bill; charge: Charge; 
             <span aria-hidden="true" className="flex-1 text-right text-sm text-muted">
               =
             </span>
-            <span className="text-[15px] font-bold tabular-nums">{formatRM(charge.amountSen)}</span>
+            <span className="text-[15px] font-medium font-mono tabular-nums">{formatRM(charge.amountSen)}</span>
           </>
         ) : (
           <MoneyInput
@@ -440,13 +437,13 @@ function PercentInput({ value, onCommit }: { value: number; onCommit: (p: number
       <input
         aria-label="Percent"
         inputMode="decimal"
-        className={`${inputClass} h-11 pr-7 text-right font-semibold tabular-nums`}
+        className={`${inputClass} h-11 pr-7 text-right font-medium font-mono tabular-nums`}
         value={text}
         onChange={(e) => setText(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
       />
-      <span aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[13px] font-semibold text-muted">
+      <span aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[13px] font-medium text-muted">
         %
       </span>
     </div>
@@ -459,19 +456,19 @@ function Stepper({ value, onChange }: { value: number; onChange: (v: number) => 
       <button
         type="button"
         aria-label="Decrease quantity"
-        className="h-full w-11 rounded-l-xl text-lg font-semibold text-ink-2 transition-colors duration-150 hover:bg-subtle disabled:text-line-strong"
+        className="h-full w-11 rounded-l-xl text-lg font-medium text-ink-2 transition-colors duration-150 hover:bg-subtle disabled:text-line-strong"
         disabled={value <= 1}
         onClick={() => onChange(Math.max(1, value - 1))}
       >
         −
       </button>
-      <span aria-live="polite" className="w-6 text-center text-[15px] font-bold tabular-nums">
+      <span aria-live="polite" className="w-6 text-center text-[15px] font-medium font-mono tabular-nums">
         {value}
       </span>
       <button
         type="button"
         aria-label="Increase quantity"
-        className="h-full w-11 rounded-r-xl text-lg font-semibold text-ink-2 transition-colors duration-150 hover:bg-subtle"
+        className="h-full w-11 rounded-r-xl text-lg font-medium text-ink-2 transition-colors duration-150 hover:bg-subtle"
         onClick={() => onChange(Math.min(99, value + 1))}
       >
         +
@@ -484,7 +481,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between text-ink-2">
       <dt>{label}</dt>
-      <dd className="font-semibold tabular-nums">{value}</dd>
+      <dd className="font-medium font-mono tabular-nums">{value}</dd>
     </div>
   )
 }

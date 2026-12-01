@@ -69,17 +69,17 @@ export default function VoiceOrders({ onAdd }: { onAdd: (items: { name: string; 
   return (
     <ExpandableCard icon={<IconMic className="size-5" />} title="Say the orders">
       <div className="rounded-xl border border-line bg-subtle/60 px-3.5 py-3">
-        <p className="text-xs font-bold tracking-wide text-muted uppercase">Say it like this</p>
+        <p className="text-xs font-medium text-muted">Say it like this</p>
         <ul className="mt-1.5 space-y-1">
           {EXAMPLES.map((ex) => (
-            <li key={ex} className="text-[15px] leading-6 font-semibold text-ink">
+            <li key={ex} className="text-[15px] leading-6 font-medium text-ink">
               “{ex}”
             </li>
           ))}
         </ul>
         <p className="mt-1.5 text-[13px] leading-5 text-muted">
           Quantity, name, then price, with a short pause between items. The price is for the whole line; add{' '}
-          <span className="font-semibold text-ink-2">“each”</span> if it's per item.
+          <span className="font-medium text-ink-2">“each”</span> if it's per item.
         </p>
       </div>
 
@@ -110,7 +110,7 @@ export default function VoiceOrders({ onAdd }: { onAdd: (items: { name: string; 
       <label className="mt-3 block">
         {/* Phones without built-in recognition still need to know about the keyboard's 🎤 key. */}
         {!supported && (
-          <span className="mb-1.5 block text-[13px] font-semibold text-ink-2">Type, or tap your keyboard's 🎤 key and speak</span>
+          <span className="mb-1.5 block text-[13px] font-medium text-ink-2">Type, or tap your keyboard's 🎤 key and speak</span>
         )}
         <textarea
           aria-label="Orders"
@@ -141,10 +141,10 @@ export default function VoiceOrders({ onAdd }: { onAdd: (items: { name: string; 
       {items.length > 0 && (
         <div className="mt-4">
           <div className="mb-2 flex items-baseline justify-between">
-            <span className="text-[13px] font-bold text-ink-2">
+            <span className="text-[13px] font-medium text-ink-2">
               {items.length} item{items.length === 1 ? '' : 's'} found
             </span>
-            <span className="text-[13px] font-bold tabular-nums">{formatRM(total)}</span>
+            <span className="text-[13px] font-medium font-mono tabular-nums">{formatRM(total)}</span>
           </div>
           <ul className="space-y-1.5">
             {items.map((it, i) => (
@@ -154,15 +154,15 @@ export default function VoiceOrders({ onAdd }: { onAdd: (items: { name: string; 
                   it.unsure ? 'border-warn-line bg-warn-soft' : 'border-line bg-subtle/60'
                 }`}
               >
-                <span className="min-w-0 flex-1 truncate font-semibold">
+                <span className="min-w-0 flex-1 truncate font-medium">
                   {it.qty > 1 && <span className="text-muted">{it.qty}× </span>}
                   {it.name}
                 </span>
-                {it.unsure && <span className="shrink-0 text-xs font-bold text-warn">{it.priceSen ? 'check' : 'no price'}</span>}
+                {it.unsure && <span className="shrink-0 text-xs font-medium text-warn">{it.priceSen ? 'check' : 'no price'}</span>}
                 <span className="shrink-0 text-right">
-                  <span className="block font-bold tabular-nums">{formatRM(it.priceSen)}</span>
+                  <span className="block font-medium font-mono tabular-nums">{formatRM(it.priceSen)}</span>
                   {it.qty > 1 && it.priceSen > 0 && (
-                    <span className="block text-xs text-muted tabular-nums">{formatRM(Math.round(it.priceSen / it.qty))} each</span>
+                    <span className="block text-xs text-muted font-mono tabular-nums">{formatRM(Math.round(it.priceSen / it.qty))} each</span>
                   )}
                 </span>
               </li>

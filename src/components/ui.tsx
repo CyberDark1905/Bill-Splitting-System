@@ -45,7 +45,7 @@ export function Avatar({
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-full font-bold tracking-tight ${
+      className={`inline-flex shrink-0 items-center justify-center rounded-full font-medium ${
         muted ? 'bg-subtle text-muted ring-1 ring-line' : `${tone(index).avatar} text-white`
       } ${sizes[size]} ${className}`}
     >
@@ -78,7 +78,7 @@ export function ExpandableCard({ icon, title, children }: { icon: ReactNode; tit
         onClick={() => setOpen((o) => !o)}
       >
         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">{icon}</span>
-        <h2 className="min-w-0 flex-1 text-base leading-6 font-bold tracking-tight">{title}</h2>
+        <h2 className="min-w-0 flex-1 text-base leading-6 font-semibold">{title}</h2>
         <svg
           viewBox="0 0 24 24"
           className={`size-5 shrink-0 text-muted transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
@@ -111,7 +111,7 @@ export function SectionTitle({
   return (
     <div className="mb-3 flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="text-base leading-6 font-bold tracking-tight text-ink">{children}</h2>
+        <h2 className="text-base leading-6 font-semibold text-ink">{children}</h2>
         {hint && <p className="mt-0.5 text-[13px] leading-5 text-muted">{hint}</p>}
       </div>
       {right}
@@ -146,9 +146,9 @@ const BTN: Record<BtnVariant, string> = {
 }
 type BtnSize = 'sm' | 'md' | 'lg'
 const BTN_SIZE: Record<BtnSize, string> = {
-  sm: 'min-h-11 rounded-xl px-3.5 text-sm',
-  md: 'min-h-12 rounded-xl px-4 text-[15px]',
-  lg: 'min-h-14 rounded-2xl px-5 text-base',
+  sm: 'min-h-11 rounded-[10px] px-3.5 text-sm',
+  md: 'min-h-12 rounded-[10px] px-4 text-[15px]',
+  lg: 'min-h-14 rounded-xl px-5 text-base',
 }
 
 export function Button({
@@ -160,7 +160,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`inline-flex items-center justify-center gap-2 font-semibold transition-[background-color,color,transform] duration-150 ease-out select-none active:scale-[0.98] disabled:active:scale-100 ${BTN_SIZE[size]} ${BTN[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 font-medium transition-[background-color,color,transform] duration-150 ease-(--ease-out-soft) select-none active:scale-[0.98] disabled:active:scale-100 ${BTN_SIZE[size]} ${BTN[variant]} ${className}`}
       {...props}
     />
   )
@@ -184,10 +184,10 @@ export function IconButton({
 }
 
 export const inputClass =
-  'h-12 w-full rounded-xl border border-line-strong bg-surface px-3.5 text-ink outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted/80 focus:border-brand focus:ring-3 focus:ring-brand/15'
+  'h-12 w-full rounded-[10px] border border-line-strong bg-surface px-3.5 text-ink outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted/80 focus:border-brand focus:ring-3 focus:ring-brand/15'
 
 export function FieldLabel({ children }: { children: ReactNode }) {
-  return <span className="mb-1.5 block text-[13px] font-semibold text-ink-2">{children}</span>
+  return <span className="mb-1.5 block text-[13px] font-medium text-ink-2">{children}</span>
 }
 
 /** Money field: you type freely, it's parsed into sen when you leave the field. */
@@ -227,13 +227,13 @@ export function MoneyInput({
 
   return (
     <div className={`relative ${className}`}>
-      <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[13px] font-semibold text-muted">
+      <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[13px] font-medium text-muted">
         RM
       </span>
       <input
         inputMode="decimal"
         aria-label={label ?? 'Amount in ringgit'}
-        className={`${inputClass} pl-11 text-right font-semibold tabular-nums`}
+        className={`${inputClass} pl-11 text-right font-medium font-mono tabular-nums`}
         value={text}
         placeholder={placeholder}
         onChange={(e) => setText(e.target.value)}
@@ -300,8 +300,8 @@ export function Progress({ value, tone: t = 'brand', label }: { value: number; t
       className="h-2 overflow-hidden rounded-full bg-line"
     >
       <div
-        className={`h-full rounded-full transition-[width] duration-300 ease-out ${t === 'brand' ? 'bg-brand' : 'bg-amber-500'}`}
-        style={{ width: `${pct}%` }}
+        className={`h-full w-full origin-left rounded-full transition-transform duration-300 ease-(--ease-out-soft) ${t === 'brand' ? 'bg-brand' : 'bg-warn'}`}
+        style={{ transform: `scaleX(${pct / 100})` }}
       />
     </div>
   )
