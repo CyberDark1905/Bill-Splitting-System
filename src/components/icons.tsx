@@ -115,17 +115,6 @@ export const IconMoon = (p: P) => (
     <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
   </Base>
 )
-export const IconMic = (p: P) => (
-  <Base {...p}>
-    <rect x="9" y="2" width="6" height="12" rx="3" />
-    <path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8" />
-  </Base>
-)
-export const IconStop = (p: P) => (
-  <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" {...p}>
-    <rect x="6" y="6" width="12" height="12" rx="2" />
-  </svg>
-)
 export const IconPhone = (p: P) => (
   <Base {...p}>
     <rect x="6" y="2" width="12" height="20" rx="2.5" />
